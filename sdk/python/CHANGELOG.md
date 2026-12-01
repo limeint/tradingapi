@@ -9,6 +9,16 @@ The PyPI distribution is `limeint-sdk`; the Python import name is
 
 ## [Unreleased]
 
+## [2.25.0] — 2026-12-01
+
+Protobuf contracts are re-synced with the Trade API `2.25.0` release line.
+
+### Added
+
+- `GetAssetResponse.price_cost` converts a quoted price into the monetary value
+  of one instrument unit (one contract for derivatives) in `quote_currency`.
+  Multiply the price step by `price_cost` to get its monetary value.
+
 ## [2.24.0] — 2026-11-16
 
 Protobuf contracts are re-synced with the Trade API `2.24.0` release line.
