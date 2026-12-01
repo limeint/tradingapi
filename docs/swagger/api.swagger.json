@@ -2916,6 +2916,11 @@
           "$ref": "#/definitions/GetAssetResponsePriceStep",
           "title": "Price step that depends on the order price. Set only when min_step = 0: use step if the order price is below threshold_price, and step_from_threshold if it is equal to or above"
         },
+        "price_cost": {
+          "type": "number",
+          "format": "double",
+          "description": "Coefficient that converts a quote into the monetary value of one unit\nof the instrument (one contract for derivatives) in quote_currency.\nThe monetary value of a price step equals the price step multiplied by price_cost.\nIf min_step \u003e 0, the price step equals min_step / 10^decimals.\nIf min_step = 0 and price_step is set, the step is chosen by the order price:\nprice_step.step if the price is below price_step.threshold_price;\nprice_step.step_from_threshold if the price is equal to the threshold or above.\nStep values from price_step are used without scaling.\nIf min_step = 0 and price_step is absent, there is not enough data to calculate the step."
+        },
         "future_details": {
           "$ref": "#/definitions/GetAssetResponseFutureDetails",
           "title": "Specific parameters for instrument type \"Futures\""
