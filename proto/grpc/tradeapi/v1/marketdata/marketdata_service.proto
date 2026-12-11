@@ -391,6 +391,10 @@ message Quote {
   google.type.Decimal open_interest = 16;
   // Indicates whether the data is a snapshot
   bool is_data_snapshot = 17;
+  // Time of the last best ask price update. Set when there is an active ask
+  google.protobuf.Timestamp ask_time = 18;
+  // Time of the last best bid price update. Set when there is an active bid
+  google.protobuf.Timestamp bid_time = 19;
 
   oneof additions {
     // Option Information
