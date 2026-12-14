@@ -9,6 +9,12 @@ The PyPI distribution is `limeint-sdk`; the Python import name is
 
 ## [Unreleased]
 
+## [2.26.0] — 2026-12-14
+
+The Python and Node.js SDKs are released together as `2.26.0`. The vendored
+protobuf contracts are unchanged since `2.25.0`; the AsyncAPI specification
+already matches the `cy` contract.
+
 ## [2.25.0] — 2026-12-01
 
 Protobuf contracts are re-synced with the Trade API `2.25.0` release line.
