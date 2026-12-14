@@ -2919,7 +2919,7 @@
         "price_cost": {
           "type": "number",
           "format": "double",
-          "description": "Coefficient that converts a quote into the monetary value of one unit\nof the instrument (one contract for derivatives) in quote_currency.\nThe monetary value of a price step equals the price step multiplied by price_cost.\nIf min_step \u003e 0, the price step equals min_step / 10^decimals.\nIf min_step = 0 and price_step is set, the step is chosen by the order price:\nprice_step.step if the price is below price_step.threshold_price;\nprice_step.step_from_threshold if the price is equal to the threshold or above.\nStep values from price_step are used without scaling.\nIf min_step = 0 and price_step is absent, there is not enough data to calculate the step."
+          "description": "Change in the monetary value of one unit of the instrument (one contract for derivatives) when the quote increases by 1.0 on the price scale used for the instrument. The value is expressed in the settlement currency of the corresponding trading mode, which may differ from quote_currency.\n\nThe monetary value of the minimum price step equals price_cost multiplied by the quote step. For a bond quoted as a percentage of face value, a change of 1.0 moves the quote, for example, from 99% to 100%. For a futures contract quoted in points, a change of 1.0 corresponds to a move of one point."
         },
         "future_details": {
           "$ref": "#/definitions/GetAssetResponseFutureDetails",
@@ -3574,6 +3574,16 @@
         "is_data_snapshot": {
           "type": "boolean",
           "title": "Indicates whether the data is a snapshot"
+        },
+        "ask_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Time of the last best ask price update. Set when there is an active ask"
+        },
+        "bid_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Time of the last best bid price update. Set when there is an active bid"
         },
         "option": {
           "$ref": "#/definitions/marketdataQuoteOption",
