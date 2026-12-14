@@ -349,6 +349,12 @@ components:
         isDataSnapshot:
           type: boolean
           description: "Indicates whether this message is a snapshot"
+        askTime:
+          $ref: "#/components/schemas/Timestamp"
+          description: "Time of the last best ask price update. Set when there is an active ask"
+        bidTime:
+          $ref: "#/components/schemas/Timestamp"
+          description: "Time of the last best bid price update. Set when there is an active bid"
         option:
           type: object
           properties:
