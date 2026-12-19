@@ -85,19 +85,33 @@ service OrdersService {
   // Authorization: <token>
   //
   // {
-  //  "symbol": "AAPL@XNAS"
-  //  "quantity": {
-  //  "value": "10"
-  //  }"
-  //  "side": "SIDE_BUY"
-  //  "type": "ORDER_TYPE_LIMIT"
-  //  "time_in_force": "TIME_IN_FORCE_DAY"
-  //  "limit_price": {
-  //  "value": "150.50"
-  //  }
+  //   "symbol": "AAPL@XNAS",
+  //   "quantity": {
+  //     "value": "10"
+  //   },
+  //   "side": "SIDE_BUY",
+  //   "type": "ORDER_TYPE_LIMIT",
+  //   "time_in_force": "TIME_IN_FORCE_DAY",
+  //   "limit_price": {
+  //     "value": "150.50"
+  //   }
   // }
   //
-  // The account_id field is taken from URL-paths" the remaining fields are passed in the request body
+  // The account_id field is taken from the URL path, the remaining fields are passed in the request body
+  //
+  // Multi-leg order example: one set consists of legs in a 1:2 ratio. The order specifies 2 sets, so the total number of contracts per leg is 2 and 4 respectively; symbol is the underlying asset of the strategy, the legs are listed in legs; limit_price is the price of one set. Quantity calculation is described in the legs field:
+  // {
+  //   "symbol": "SPX@_SP",
+  //   "type": "ORDER_TYPE_MULTI_LEG",
+  //   "side": "SIDE_BUY",
+  //   "quantity": { "value": "2" },
+  //   "time_in_force": "TIME_IN_FORCE_DAY",
+  //   "limit_price": { "value": "1.25" },
+  //   "legs": [
+  //     { "symbol": "SPXW  270930C07800000", "side": "SIDE_BUY", "quantity": { "value": "1" } },
+  //     { "symbol": "SPXW  270930C07900000", "side": "SIDE_SELL", "quantity": { "value": "2" } }
+  //   ]
+  // }
   rpc PlaceOrder(Order) returns (OrderState) {
     option (google.api.http) = {
       post: "/v1/accounts/{account_id}/orders"
@@ -367,7 +381,7 @@ enum OrderType {
   ORDER_TYPE_STOP = 3;
   // Stop order limit
   ORDER_TYPE_STOP_LIMIT = 4;
-  // Multi-leg request
+  // Multi-leg order: a 2-4 leg strategy (spread) on a single underlying asset. Requires legs and limit_price
   ORDER_TYPE_MULTI_LEG = 5;
 }
 
@@ -410,6 +424,7 @@ message Order {
   // Symbol
   string symbol = 2;
   // Quantity in pcs.
+  // For ORDER_TYPE_MULTI_LEG it is the number of sets (spreads). In GetOrder, GetOrders, CancelOrder and subscription responses it is the number of sets after leg ratio reduction; leg volumes and details are described in the legs field
   google.type.Decimal quantity = 3;
   // Side (long or short)
   Side side = 4;
@@ -417,13 +432,26 @@ message Order {
   OrderType type = 5;
   // Order validity period
   TimeInForce time_in_force = 6;
-  // Required for limit and stop-limit orders
+  // Required for limit and stop-limit orders. For ORDER_TYPE_MULTI_LEG it is the price of one set (spread)
   google.type.Decimal limit_price = 7;
   // Required for stop market and stop limit orders
   google.type.Decimal stop_price = 8;
   // Required for stop market and stop limit orders
   StopCondition stop_condition = 9;
-  // Required for multi-leg orders
+  // Required for ORDER_TYPE_MULTI_LEG orders: buying or selling a 2-4 leg strategy on a single underlying asset. limit_price is also required.
+  //
+  // Fields:
+  // - symbol is the underlying asset of the strategy, not one of the legs;
+  // - quantity is the number of sets (spreads) to place;
+  // - quantity in legs is the leg ratio within one set, a positive integer;
+  // - side in legs is the leg direction; legs may go in opposite directions;
+  // - limit_price is the price of one set and is passed unchanged.
+  //
+  // Traded volume per leg = order quantity × leg quantity. If the leg quantities share a common divisor, the service reduces the ratios and multiplies the number of sets by the same factor: "1 set with legs 2 and 4" is sent as "2 sets with legs 1 and 2", the leg volumes (2 and 4) do not change. limit_price is not recalculated and applies to the reduced set, so send ratios that are already reduced, e.g. 1 and 2 rather than 2 and 4. Then the numbers in responses also match what you sent.
+  //
+  // Responses: PlaceOrder returns order as you sent it, while initial_quantity, executed_quantity and remaining_quantity are after ratio reduction (for "1 set, legs 2 and 4" you get 2). GetOrder, GetOrders, CancelOrder and subscriptions return the order after reduction: leg quantities are the reduced ratios and quantity is the number of sets multiplied by the same factor. In any response the traded volume per leg = quantity × leg quantity.
+  //
+  // See the PlaceOrder method for a request body example.
   repeated Leg legs = 10;
   //  Unique request ID. Automatically generated if not submitted. (Maximum 20 characters)
   string client_order_id = 11;
@@ -437,7 +465,7 @@ message Order {
 message Leg {
   // Symbol
   string symbol = 1;
-  // Quantity
+  // Leg ratio within one set of a multi-leg order, a positive integer. Traded volume per leg = order quantity × leg quantity. See the Order.legs field for details
   google.type.Decimal quantity = 2;
   // Side
   Side side = 3;
