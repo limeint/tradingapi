@@ -13,10 +13,10 @@ A small, functional TypeScript SDK around Limeint's gRPC Trade API.
 
 Node.js 20 or newer is required.
 
-This checkout targets `2.26.0`. Once that version is available on npm, install it:
+This checkout targets `2.26.1`. Once that version is available on npm, install it:
 
 ```sh
-npm install @limeint/trade-api@2.26.0
+npm install @limeint/trade-api@2.26.1
 ```
 
 ## Quick start
@@ -30,7 +30,7 @@ Create a clean application directory:
 mkdir limeint-node-quickstart
 cd limeint-node-quickstart
 npm init -y
-npm install @limeint/trade-api@2.26.0
+npm install @limeint/trade-api@2.26.1
 ```
 
 Save this as `quickstart.mjs`. The `.mjs` extension makes the SDK's ESM import
