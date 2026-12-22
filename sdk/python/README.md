@@ -14,13 +14,13 @@ request or response translation layer.
 
 Python 3.10 or newer is required.
 
-This checkout targets `2.26.0`. Once that version is available on PyPI, create
+This checkout targets `2.26.1`. Once that version is available on PyPI, create
 and activate a virtual environment, then install it:
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install limeint-sdk==2.26.0
+python -m pip install limeint-sdk==2.26.1
 ```
 
 > The PyPI distribution is `limeint-sdk`; the Python import name is `trade_api`.

@@ -9,6 +9,19 @@ The PyPI distribution is `limeint-sdk`; the Python import name is
 
 ## [Unreleased]
 
+## [2.26.1] — 2026-12-22
+
+The Python and Node.js SDKs are released together as `2.26.1`. Only protobuf
+documentation changed since `2.26.0`; there are no schema or wire changes.
+
+### Changed
+
+- The `orders_service.proto` documentation now describes multi-leg orders
+  (`ORDER_TYPE_MULTI_LEG`): the meaning of `symbol`, `quantity`, `limit_price`
+  and `legs`, how leg ratios are reduced, and how responses report quantities.
+  The `PlaceOrder` request example is corrected and extended with a multi-leg
+  body.
+
 ## [2.26.0] — 2026-12-14
 
 Protobuf contracts are re-synced with the Trade API `2.26.0` release line.
