@@ -162,7 +162,7 @@
       },
       "post": {
         "summary": "Placing an exchange order\nHTTP request example:\nPOST /v1/accounts/A12345/orders\nContent-Type: application/json\nAuthorization: \u003ctoken\u003e",
-        "description": "{\n \"symbol\": \"AAPL@XNAS\"\n \"quantity\": {\n \"value\": \"10\"\n }\"\n \"side\": \"SIDE_BUY\"\n \"type\": \"ORDER_TYPE_LIMIT\"\n \"time_in_force\": \"TIME_IN_FORCE_DAY\"\n \"limit_price\": {\n \"value\": \"150.50\"\n }\n}\n\nThe account_id field is taken from URL-paths\" the remaining fields are passed in the request body",
+        "description": "{\n  \"symbol\": \"AAPL@XNAS\",\n  \"quantity\": {\n    \"value\": \"10\"\n  },\n  \"side\": \"SIDE_BUY\",\n  \"type\": \"ORDER_TYPE_LIMIT\",\n  \"time_in_force\": \"TIME_IN_FORCE_DAY\",\n  \"limit_price\": {\n    \"value\": \"150.50\"\n  }\n}\n\nThe account_id field is taken from the URL path, the remaining fields are passed in the request body\n\nMulti-leg order example: one set consists of legs in a 1:2 ratio. The order specifies 2 sets, so the total number of contracts per leg is 2 and 4 respectively; symbol is the underlying asset of the strategy, the legs are listed in legs; limit_price is the price of one set. Quantity calculation is described in the legs field:\n{\n  \"symbol\": \"SPX@_SP\",\n  \"type\": \"ORDER_TYPE_MULTI_LEG\",\n  \"side\": \"SIDE_BUY\",\n  \"quantity\": { \"value\": \"2\" },\n  \"time_in_force\": \"TIME_IN_FORCE_DAY\",\n  \"limit_price\": { \"value\": \"1.25\" },\n  \"legs\": [\n    { \"symbol\": \"SPXW  270930C07800000\", \"side\": \"SIDE_BUY\", \"quantity\": { \"value\": \"1\" } },\n    { \"symbol\": \"SPXW  270930C07900000\", \"side\": \"SIDE_SELL\", \"quantity\": { \"value\": \"2\" } }\n  ]\n}",
         "operationId": "OrdersService_PlaceOrder",
         "responses": {
           "200": {
@@ -2290,7 +2290,7 @@
         },
         "quantity": {
           "$ref": "#/definitions/typeDecimal",
-          "description": "Quantity in pcs."
+          "title": "Quantity in pcs.\nFor ORDER_TYPE_MULTI_LEG it is the number of sets (spreads). In GetOrder, GetOrders, CancelOrder and subscription responses it is the number of sets after leg ratio reduction; leg volumes and details are described in the legs field"
         },
         "side": {
           "$ref": "#/definitions/v1Side",
@@ -2306,7 +2306,7 @@
         },
         "limit_price": {
           "$ref": "#/definitions/typeDecimal",
-          "title": "Required for limit and stop-limit orders"
+          "title": "Required for limit and stop-limit orders. For ORDER_TYPE_MULTI_LEG it is the price of one set (spread)"
         },
         "stop_price": {
           "$ref": "#/definitions/typeDecimal",
@@ -2322,7 +2322,7 @@
             "type": "object",
             "$ref": "#/definitions/ordersLeg"
           },
-          "title": "Required for multi-leg orders"
+          "description": "Required for ORDER_TYPE_MULTI_LEG orders: buying or selling a 2-4 leg strategy on a single underlying asset. limit_price is also required.\n\nFields:\n- symbol is the underlying asset of the strategy, not one of the legs;\n- quantity is the number of sets (spreads) to place;\n- quantity in legs is the leg ratio within one set, a positive integer;\n- side in legs is the leg direction; legs may go in opposite directions;\n- limit_price is the price of one set and is passed unchanged.\n\nTraded volume per leg = order quantity × leg quantity. If the leg quantities share a common divisor, the service reduces the ratios and multiplies the number of sets by the same factor: \"1 set with legs 2 and 4\" is sent as \"2 sets with legs 1 and 2\", the leg volumes (2 and 4) do not change. limit_price is not recalculated and applies to the reduced set, so send ratios that are already reduced, e.g. 1 and 2 rather than 2 and 4. Then the numbers in responses also match what you sent.\n\nResponses: PlaceOrder returns order as you sent it, while initial_quantity, executed_quantity and remaining_quantity are after ratio reduction (for \"1 set, legs 2 and 4\" you get 2). GetOrder, GetOrders, CancelOrder and subscriptions return the order after reduction: leg quantities are the reduced ratios and quantity is the number of sets multiplied by the same factor. In any response the traded volume per leg = quantity × leg quantity.\n\nSee the PlaceOrder method for a request body example."
         },
         "client_order_id": {
           "type": "string",
@@ -3836,7 +3836,7 @@
         },
         "quantity": {
           "$ref": "#/definitions/typeDecimal",
-          "title": "Quantity"
+          "title": "Leg ratio within one set of a multi-leg order, a positive integer. Traded volume per leg = order quantity × leg quantity. See the Order.legs field for details"
         },
         "side": {
           "$ref": "#/definitions/v1Side",
@@ -3858,7 +3858,7 @@
         },
         "quantity": {
           "$ref": "#/definitions/typeDecimal",
-          "description": "Quantity in pcs."
+          "title": "Quantity in pcs.\nFor ORDER_TYPE_MULTI_LEG it is the number of sets (spreads). In GetOrder, GetOrders, CancelOrder and subscription responses it is the number of sets after leg ratio reduction; leg volumes and details are described in the legs field"
         },
         "side": {
           "$ref": "#/definitions/v1Side",
@@ -3874,7 +3874,7 @@
         },
         "limit_price": {
           "$ref": "#/definitions/typeDecimal",
-          "title": "Required for limit and stop-limit orders"
+          "title": "Required for limit and stop-limit orders. For ORDER_TYPE_MULTI_LEG it is the price of one set (spread)"
         },
         "stop_price": {
           "$ref": "#/definitions/typeDecimal",
@@ -3890,7 +3890,7 @@
             "type": "object",
             "$ref": "#/definitions/ordersLeg"
           },
-          "title": "Required for multi-leg orders"
+          "description": "Required for ORDER_TYPE_MULTI_LEG orders: buying or selling a 2-4 leg strategy on a single underlying asset. limit_price is also required.\n\nFields:\n- symbol is the underlying asset of the strategy, not one of the legs;\n- quantity is the number of sets (spreads) to place;\n- quantity in legs is the leg ratio within one set, a positive integer;\n- side in legs is the leg direction; legs may go in opposite directions;\n- limit_price is the price of one set and is passed unchanged.\n\nTraded volume per leg = order quantity × leg quantity. If the leg quantities share a common divisor, the service reduces the ratios and multiplies the number of sets by the same factor: \"1 set with legs 2 and 4\" is sent as \"2 sets with legs 1 and 2\", the leg volumes (2 and 4) do not change. limit_price is not recalculated and applies to the reduced set, so send ratios that are already reduced, e.g. 1 and 2 rather than 2 and 4. Then the numbers in responses also match what you sent.\n\nResponses: PlaceOrder returns order as you sent it, while initial_quantity, executed_quantity and remaining_quantity are after ratio reduction (for \"1 set, legs 2 and 4\" you get 2). GetOrder, GetOrders, CancelOrder and subscriptions return the order after reduction: leg quantities are the reduced ratios and quantity is the number of sets multiplied by the same factor. In any response the traded volume per leg = quantity × leg quantity.\n\nSee the PlaceOrder method for a request body example."
         },
         "client_order_id": {
           "type": "string",
@@ -4048,7 +4048,7 @@
         "ORDER_TYPE_MULTI_LEG"
       ],
       "default": "ORDER_TYPE_UNSPECIFIED",
-      "description": "- ORDER_TYPE_UNSPECIFIED: Value not specified\n - ORDER_TYPE_MARKET: Market\n - ORDER_TYPE_LIMIT: Limit\n - ORDER_TYPE_STOP: Market Stop Order\n - ORDER_TYPE_STOP_LIMIT: Stop order limit\n - ORDER_TYPE_MULTI_LEG: Multi-leg request",
+      "description": "- ORDER_TYPE_UNSPECIFIED: Value not specified\n - ORDER_TYPE_MARKET: Market\n - ORDER_TYPE_LIMIT: Limit\n - ORDER_TYPE_STOP: Market Stop Order\n - ORDER_TYPE_STOP_LIMIT: Stop order limit\n - ORDER_TYPE_MULTI_LEG: Multi-leg order: a 2-4 leg strategy (spread) on a single underlying asset. Requires legs and limit_price",
       "title": "Order Type"
     },
     "ordersOrdersResponse": {
